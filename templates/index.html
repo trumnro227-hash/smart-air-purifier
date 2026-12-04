@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshHome</title>
+    <style>
+        :root {
+            --bg-app: #F7F7F7;
+            --card-bg: #FFFFFF;
+            --card-sub: #F2F4F7;
+            --border-color: #E5E7EB;
+            --text-main: #111827;
+            --text-sub: #6B7280;
+            --overlay-bg: rgba(17, 24, 39, 0.45);
+            --modal-bg: #FFFFFF;
+            --input-bg: #F9FAFB;
+            --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.05);
+            --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.18);
+
+            --teal-primary: #00B894;
+            --teal-accent: #13C2C2;
+            --teal-soft: rgba(0, 184, 148, 0.14);
+            --coral-power: #FF6900;
+            --coral-soft: rgba(255, 105, 0, 0.14);
+
+            --aqi-good: #00D2A0;
+            --aqi-moderate: #FAAD14;
+            --aqi-high: #F5222D;
+        }
+
+        [data-theme="dark"] {
+            --bg-app: #141414;
+            --card-bg: #242424;
+            --card-sub: #1C1C1C;
+            --border-color: #333333;
+            --text-main: #F5F5F5;
+            --text-sub: #A3A3A3;
+            --overlay-bg: rgba(0, 0, 0, 0.72);
+            --modal-bg: #242424;
+            --input-bg: #191919;
+            --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.35);
+            --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body {
+            background: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--overlay-bg);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 60;
+        }
+        .login-overlay.hidden { display: none; }
+        .login-card {
+            width: 100%;
+            max-width: 360px;
+            background: var(--modal-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 28px 24px;
+            box-shadow: var(--shadow-modal);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .login-card h2 { text-align: center; font-size: 20px; color: var(--text-main); }
+        .login-card input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 14px;
+        }
+        .login-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 14px;
+            background: var(--teal-primary);
+            color: #FFFFFF;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .login-error { min-height: 18px; font-size: 12px; color: var(--aqi-high); text-align: center; }
+
+        .hub-container { width: 100%; max-width: 920px; display: flex; flex-direction: column; gap: 14px; }
+
+        .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 2px; background: transparent; border: none; }
+        .top-bar h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; color: var(--text-main); }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+
+        .btn-theme, .btn-plus, .btn-gear {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-card);
+            transition: all 0.2s ease;
+        }
+        .btn-plus { border-color: rgba(0, 184, 148, 0.45); color: var(--teal-primary); font-size: 18px; }
+        .btn-plus:hover, .btn-plus.open { background: var(--teal-primary); color: #FFFFFF; border-color: var(--teal-primary); }
+        .btn-gear:hover, .btn-gear.open, .btn-theme:hover { border-color: var(--teal-primary); color: var(--teal-primary); background: var(--teal-soft); }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: var(--overlay-bg);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 40;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .center-modal {
+            width: 100%;
+            max-width: 360px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: var(--modal-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: var(--shadow-modal);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .modal-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+        .modal-sub { font-size: 12px; color: var(--text-sub); }
+        .current-user-badge { font-size: 12px; color: var(--text-sub); }
+        .current-user-badge strong { color: var(--teal-primary); }
+        .btn-close-modal {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-sub);
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-close-modal:hover { color: var(--text-main); border-color: var(--teal-primary); }
+
+        .add-form { display: flex; flex-direction: column; gap: 10px; }
+        .add-form input {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 13px;
+        }
+        .btn-add {
+            width: 100%;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 12px;
+            background: var(--teal-primary);
+            color: #FFFFFF;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .action-stack { display: flex; flex-direction: column; gap: 8px; }
+        .action-btn {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 13px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .action-btn:hover { border-color: var(--teal-primary); color: var(--teal-primary); }
+        .action-btn.active {
+            background: var(--teal-soft);
+            border-color: var(--teal-primary);
+            color: var(--teal-primary);
+        }
+        .action-btn.danger, .action-btn.logout {
+            border-color: rgba(245, 34, 45, 0.35);
+            background: rgba(245, 34, 45, 0.08);
+            color: var(--aqi-high);
+        }
+        .action-btn.danger:hover, .action-btn.logout:hover {
+            background: var(--aqi-high);
+            color: #FFFFFF;
+            border-color: var(--aqi-high);
+        }
+
+        .collapse-form {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px;
+        }
+        .collapse-form.open { display: flex; }
+        .collapse-form input, .collapse-form select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-size: 13px;
+        }
+        .btn-sec {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 10px;
+            background: var(--teal-primary);
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-sec:hover { opacity: 0.92; }
+        .btn-danger-confirm {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 10px;
+            background: var(--aqi-high);
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .settings-msg { min-height: 16px; font-size: 12px; color: var(--teal-primary); }
+        .settings-msg.err { color: var(--aqi-high); }
+
+        .devices-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+        .dev-card {
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+            color: inherit;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.16s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+        }
+        .dev-card::before {
+            content: "";
+            position: absolute;
+            inset: -24px;
+            pointer-events: none;
+            background: radial-gradient(circle at 82% 22%, var(--halo-color, rgba(0, 210, 160, 0.22)) 0%, transparent 65%);
+            filter: blur(12px);
+            opacity: 0.9;
+            transition: background 0.35s ease;
+        }
+        .dev-card > * { position: relative; z-index: 1; }
+        .dev-card:hover { transform: translateY(-2px); border-color: rgba(0, 184, 148, 0.45); }
+        .dev-card.pressing { transform: scale(0.97); border-color: var(--teal-primary); box-shadow: 0 0 0 2px var(--teal-soft); }
+
+        .dev-card.halo-good { --halo-color: rgba(0, 210, 160, 0.24); }
+        .dev-card.halo-moderate {
+            --halo-color: rgba(250, 173, 20, 0.28);
+            box-shadow: var(--shadow-card), 0 0 20px rgba(250, 173, 20, 0.18);
+        }
+        .dev-card.halo-high {
+            --halo-color: rgba(245, 34, 45, 0.30);
+            box-shadow: var(--shadow-card), 0 0 22px rgba(245, 34, 45, 0.22);
+        }
+
+        .dev-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .dev-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }
+        .dev-state {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+        .dev-state.on {
+            background: var(--coral-soft);
+            color: var(--coral-power);
+            border: 1px solid rgba(255, 105, 0, 0.35);
+        }
+        .dev-state.off {
+            background: var(--card-sub);
+            color: var(--text-sub);
+            border: 1px solid var(--border-color);
+        }
+
+        .dev-pm-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+        .dev-pm { font-size: 28px; font-weight: 800; color: var(--aqi-good); line-height: 1.1; }
+        .dev-pm.moderate-text { color: var(--aqi-moderate); }
+        .dev-pm.alert-text { color: var(--aqi-high); }
+        .dev-pm-label { font-size: 11px; color: var(--text-sub); font-weight: 600; }
+
+        .dev-mini {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            font-size: 11px;
+            background: var(--card-sub);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 8px 6px;
+            text-align: center;
+        }
+        .dev-mini strong { font-size: 12px; color: var(--text-main); }
+        .dev-mini span { font-size: 10px; color: var(--text-sub); }
+        .mini-moderate strong { color: var(--aqi-moderate); }
+        .mini-alert strong { color: var(--aqi-high); }
+    </style>
+</head>
+<body>
+
+<div class="login-overlay {% if logged_in %}hidden{% endif %}" id="login-overlay">
+    <form class="login-card" onsubmit="handleLogin(event)">
+        <h2>FreshHome</h2>
+        <input type="text" id="login-username" placeholder="Tài khoản (user)" required>
+        <input type="password" id="login-password" placeholder="Mật khẩu (1234)" required>
+        <div class="login-error" id="login-error"></div>
+        <button type="submit" class="login-btn">Đăng nhập</button>
+    </form>
+</div>
+
+<div class="hub-container">
+    <div class="top-bar">
+        <h1>FreshHome</h1>
+        <div class="header-actions">
+            <button type="button" class="btn-theme" id="btn-toggle-theme" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối">🌙</button>
+            <button type="button" class="btn-plus" id="btn-toggle-add" onclick="toggleAddModal()" title="Thêm máy lọc">+</button>
+            <button type="button" class="btn-gear" id="btn-toggle-settings" onclick="toggleSettingsModal()" title="Cài đặt tài khoản">⚙</button>
+        </div>
+    </div>
+
+    <!-- Modal thêm máy -->
+    <div class="modal-backdrop" id="add-modal-backdrop" onclick="handleBackdropClick(event, 'add')">
+        <div class="center-modal">
+            <div class="modal-head">
+                <span class="modal-title">Thêm máy lọc</span>
+                <button type="button" class="btn-close-modal" onclick="toggleAddModal(false)" title="Đóng">✕</button>
+            </div>
+            <form class="add-form" id="add-device-form" onsubmit="handleAddDevice(event)">
+                <input type="text" id="new-dev-name" placeholder="Tên máy mới (VD: Lọc khí Phòng ngủ)" required>
+                <input type="text" id="new-dev-room" placeholder="Khu vực / Mã ESP32 (VD: Phòng ngủ • ESP32_2)">
+                <button type="submit" class="btn-add">+ Thêm máy</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal khi ấn giữ thiết bị: Chỉnh sửa thiết bị / Xóa thiết bị -->
+    <div class="modal-backdrop" id="device-action-backdrop" onclick="handleBackdropClick(event, 'deviceAction')">
+        <div class="center-modal">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-title" id="selected-dev-title">Thiết bị</div>
+                    <div class="modal-sub" id="selected-dev-room"></div>
+                </div>
+                <button type="button" class="btn-close-modal" onclick="closeDeviceActionModal()" title="Đóng">✕</button>
+            </div>
+
+            <div class="action-stack">
+                <button type="button" class="action-btn" id="btn-dev-edit" onclick="toggleDeviceSubSection('edit')">
+                    <span>Chỉnh sửa thiết bị</span>
+                    <span>▾</span>
+                </button>
+                <form class="collapse-form" id="form-edit-device" onsubmit="handleSaveDeviceEdit(event)">
+                    <input type="text" id="edit-dev-name" placeholder="Tên thiết bị" required>
+                    <input type="text" id="edit-dev-room" placeholder="Khu vực / Mã ESP32">
+                    <button type="submit" class="btn-sec">Lưu thay đổi</button>
+                    <div class="settings-msg" id="edit-dev-msg"></div>
+                </form>
+
+                <button type="button" class="action-btn danger" id="btn-dev-delete" onclick="toggleDeviceSubSection('delete')">
+                    <span>Xóa thiết bị</span>
+                    <span>▾</span>
+                </button>
+                <div class="collapse-form" id="form-delete-device">
+                    <div class="modal-sub">Xóa thiết bị này sẽ xóa cả dữ liệu lịch sử của máy.</div>
+                    <button type="button" class="btn-danger-confirm" onclick="handleConfirmDeleteDevice()">Xác nhận xóa thiết bị</button>
+                    <div class="settings-msg err" id="delete-dev-msg"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal cài đặt tài khoản từ bánh răng -->
+    <div class="modal-backdrop" id="settings-backdrop" onclick="handleBackdropClick(event, 'settings')">
+        <div class="center-modal">
+            <div class="modal-head">
+                <div class="current-user-badge">
+                    Tài khoản: <strong id="current-admin-label">{{ admin_name or username or 'user' }}</strong>
+                </div>
+                <button type="button" class="btn-close-modal" onclick="toggleSettingsModal(false)" title="Đóng">✕</button>
+            </div>
+
+            <div class="action-stack">
+                <button type="button" class="action-btn" id="btn-tab-switch" onclick="toggleSubSection('switch')">
+                    <span>Đổi TK/MK</span>
+                    <span>▾</span>
+                </button>
+                <form class="collapse-form" id="form-switch-acc" onsubmit="handleSwitchAccount(event)">
+                    <select id="quick-admin-select" onchange="onQuickAdminChange()">
+                        <option value="">-- Chọn tài khoản có sẵn --</option>
+                    </select>
+                    <input type="text" id="switch-username" placeholder="Tài khoản" required>
+                    <input type="password" id="switch-password" placeholder="Mật khẩu" required>
+                    <button type="submit" class="btn-sec">Xác nhận đổi tài khoản</button>
+                    <div class="settings-msg" id="switch-msg"></div>
+                </form>
+
+                <button type="button" class="action-btn" id="btn-tab-add-admin" onclick="toggleSubSection('add')">
+                    <span>Thêm quản trị</span>
+                    <span>▾</span>
+                </button>
+                <form class="collapse-form" id="form-add-admin" onsubmit="handleAddAdmin(event)">
+                    <input type="text" id="new-admin-name" placeholder="Tên người quản trị" required>
+                    <input type="text" id="new-admin-username" placeholder="Tài khoản" required>
+                    <input type="password" id="new-admin-password" placeholder="Mật khẩu" required>
+                    <button type="submit" class="btn-sec">Thêm quản trị viên</button>
+                    <div class="settings-msg" id="add-admin-msg"></div>
+                </form>
+
+                <button type="button" class="action-btn logout" onclick="handleLogout()">
+                    <span>Đăng xuất</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="devices-grid" id="devices-grid"></div>
+</div>
+
+<script>
+    const ALERT_THRESHOLDS = {
+        pm25_moderate: 35,
+        pm25_danger: 75,
+        temperature_moderate: 30,
+        temperature_danger: 35,
+        humidity_moderate: 70,
+        humidity_danger: 80,
+        pm10_moderate: 50,
+        pm10_danger: 100
+    };
+
+    const LONG_PRESS_MS = 500;
+    const THEME_STORAGE_KEY = 'freshhome_theme';
+
+    let adminsCache = [];
+    let devicesCache = [];
+    let activeSubSection = null;
+    let activeDeviceSubSection = null;
+    let selectedDevice = null;
+
+    function applyTheme(theme) {
+        const nextTheme = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', nextTheme);
+        localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+        const btn = document.getElementById('btn-toggle-theme');
+        if (btn) {
+            btn.innerText = nextTheme === 'dark' ? '☀️' : '🌙';
+            btn.title = nextTheme === 'dark' ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối';
+        }
+    }
+
+    function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        applyTheme(current === 'light' ? 'dark' : 'light');
+    }
+
+    applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
+
+    function handleBackdropClick(e, type) {
+        if (type === 'add' && e.target.id === 'add-modal-backdrop') {
+            toggleAddModal(false);
+        } else if (type === 'settings' && e.target.id === 'settings-backdrop') {
+            toggleSettingsModal(false);
+        } else if (type === 'deviceAction' && e.target.id === 'device-action-backdrop') {
+            closeDeviceActionModal();
+        }
+    }
+
+    function openDeviceActionModal(deviceId) {
+        const dev = devicesCache.find(d => String(d.id) === String(deviceId));
+        if (!dev) return;
+        selectedDevice = dev;
+        activeDeviceSubSection = null;
+
+        document.getElementById('selected-dev-title').innerText = dev.name;
+        document.getElementById('selected-dev-room').innerText = dev.room || 'ESP32 Node';
+        document.getElementById('edit-dev-name').value = dev.name || '';
+        document.getElementById('edit-dev-room').value = dev.room || '';
+        document.getElementById('edit-dev-msg').innerText = '';
+        document.getElementById('delete-dev-msg').innerText = '';
+
+        document.getElementById('form-edit-device').classList.remove('open');
+        document.getElementById('form-delete-device').classList.remove('open');
+        document.getElementById('btn-dev-edit').classList.remove('active');
+        document.getElementById('btn-dev-delete').classList.remove('active');
+
+        document.getElementById('device-action-backdrop').classList.add('open');
+    }
+
+    function closeDeviceActionModal() {
+        selectedDevice = null;
+        activeDeviceSubSection = null;
+        document.getElementById('device-action-backdrop').classList.remove('open');
+    }
+
+    function toggleDeviceSubSection(section) {
+        activeDeviceSubSection = activeDeviceSubSection === section ? null : section;
+        document.getElementById('form-edit-device').classList.toggle('open', activeDeviceSubSection === 'edit');
+        document.getElementById('form-delete-device').classList.toggle('open', activeDeviceSubSection === 'delete');
+        document.getElementById('btn-dev-edit').classList.toggle('active', activeDeviceSubSection === 'edit');
+        document.getElementById('btn-dev-delete').classList.toggle('active', activeDeviceSubSection === 'delete');
+        if (activeDeviceSubSection === 'edit') {
+            document.getElementById('edit-dev-name').focus();
+        }
+    }
+
+    async function handleSaveDeviceEdit(e) {
+        e.preventDefault();
+        if (!selectedDevice) return;
+        const name = document.getElementById('edit-dev-name').value.trim();
+        const room = document.getElementById('edit-dev-room').value.trim();
+        const msgEl = document.getElementById('edit-dev-msg');
+        msgEl.classList.remove('err');
+        msgEl.innerText = '';
+
+        const res = await fetch(`/api/devices/${encodeURIComponent(selectedDevice.id)}/rename`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, room })
+        });
+        if (res.status === 401) return showLoginModal();
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+            msgEl.innerText = 'Đã cập nhật thiết bị';
+            await loadDevices();
+            setTimeout(closeDeviceActionModal, 450);
+        } else {
+            msgEl.classList.add('err');
+            msgEl.innerText = data.message || 'Lỗi cập nhật thiết bị';
+        }
+    }
+
+    async function handleConfirmDeleteDevice() {
+        if (!selectedDevice) return;
+        const msgEl = document.getElementById('delete-dev-msg');
+        msgEl.innerText = '';
+
+        const res = await fetch(`/api/devices/${encodeURIComponent(selectedDevice.id)}`, {
+            method: 'DELETE'
+        });
+        if (res.status === 401) return showLoginModal();
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+            closeDeviceActionModal();
+            loadDevices();
+        } else {
+            msgEl.innerText = data.message || 'Không thể xóa thiết bị';
+        }
+    }
+
+    function toggleSubSection(section) {
+        activeSubSection = activeSubSection === section ? null : section;
+        const formSwitch = document.getElementById('form-switch-acc');
+        const formAdd = document.getElementById('form-add-admin');
+        const btnSwitch = document.getElementById('btn-tab-switch');
+        const btnAdd = document.getElementById('btn-tab-add-admin');
+
+        formSwitch.classList.toggle('open', activeSubSection === 'switch');
+        formAdd.classList.toggle('open', activeSubSection === 'add');
+        btnSwitch.classList.toggle('active', activeSubSection === 'switch');
+        btnAdd.classList.toggle('active', activeSubSection === 'add');
+
+        if (activeSubSection === 'switch') {
+            loadAdmins();
+            document.getElementById('switch-username').focus();
+        } else if (activeSubSection === 'add') {
+            document.getElementById('new-admin-name').focus();
+        }
+    }
+
+    function toggleAddModal(forceState = null) {
+        const backdrop = document.getElementById('add-modal-backdrop');
+        const btn = document.getElementById('btn-toggle-add');
+        const nextOpen = forceState !== null ? forceState : !backdrop.classList.contains('open');
+        backdrop.classList.toggle('open', nextOpen);
+        btn.classList.toggle('open', nextOpen);
+        if (nextOpen) {
+            toggleSettingsModal(false);
+            closeDeviceActionModal();
+            document.getElementById('new-dev-name').focus();
+        }
+    }
+
+    function toggleSettingsModal(forceState = null) {
+        const backdrop = document.getElementById('settings-backdrop');
+        const btn = document.getElementById('btn-toggle-settings');
+        const nextOpen = forceState !== null ? forceState : !backdrop.classList.contains('open');
+        backdrop.classList.toggle('open', nextOpen);
+        btn.classList.toggle('open', nextOpen);
+        if (nextOpen) {
+            toggleAddModal(false);
+            closeDeviceActionModal();
+            loadAdmins();
+        } else {
+            activeSubSection = null;
+            document.getElementById('form-switch-acc').classList.remove('open');
+            document.getElementById('form-add-admin').classList.remove('open');
+            document.getElementById('btn-tab-switch').classList.remove('active');
+            document.getElementById('btn-tab-add-admin').classList.remove('active');
+        }
+    }
+
+    function showLoginModal(msg = "") {
+        document.getElementById('login-error').innerText = msg;
+        document.getElementById('login-overlay').classList.remove('hidden');
+    }
+
+    function hideLoginModal() {
+        document.getElementById('login-error').innerText = "";
+        document.getElementById('login-overlay').classList.add('hidden');
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value;
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+            document.getElementById('login-password').value = "";
+            document.getElementById('current-admin-label').innerText = `${data.admin_name} (${data.username})`;
+            hideLoginModal();
+            loadDevices();
+        } else {
+            document.getElementById('login-error').innerText = data.message || "Sai thông tin";
+        }
+    }
+
+    async function handleLogout() {
+        toggleSettingsModal(false);
+        await fetch('/api/logout', { method: 'POST' });
+        showLoginModal();
+    }
+
+    async function loadAdmins() {
+        try {
+            const res = await fetch('/api/admins');
+            if (res.status === 401) return showLoginModal();
+            const data = await res.json();
+            if (!res.ok) return;
+
+            adminsCache = data.admins || [];
+            const label = data.current_name
+                ? `${data.current_name} (${data.current_username})`
+                : (data.current_username || 'user');
+            document.getElementById('current-admin-label').innerText = label;
+
+            const sel = document.getElementById('quick-admin-select');
+            sel.innerHTML = '<option value="">-- Chọn tài khoản có sẵn --</option>' +
+                adminsCache.map(a => `<option value="${a.username}">${a.name} (${a.username})</option>`).join('');
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function onQuickAdminChange() {
+        const u = document.getElementById('quick-admin-select').value;
+        if (u) {
+            document.getElementById('switch-username').value = u;
+            document.getElementById('switch-password').focus();
+        }
+    }
+
+    async function handleSwitchAccount(e) {
+        e.preventDefault();
+        const username = document.getElementById('switch-username').value.trim();
+        const password = document.getElementById('switch-password').value;
+        const msgEl = document.getElementById('switch-msg');
+        msgEl.classList.remove('err');
+        msgEl.innerText = "";
+
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+            document.getElementById('switch-password').value = "";
+            document.getElementById('current-admin-label').innerText = `${data.admin_name} (${data.username})`;
+            msgEl.innerText = `Đã đổi sang ${data.admin_name}`;
+            loadAdmins();
+            loadDevices();
+        } else {
+            msgEl.classList.add('err');
+            msgEl.innerText = data.message || "Sai tài khoản hoặc mật khẩu";
+        }
+    }
+
+    async function handleAddAdmin(e) {
+        e.preventDefault();
+        const name = document.getElementById('new-admin-name').value.trim();
+        const username = document.getElementById('new-admin-username').value.trim();
+        const password = document.getElementById('new-admin-password').value;
+        const msgEl = document.getElementById('add-admin-msg');
+        msgEl.classList.remove('err');
+        msgEl.innerText = "";
+
+        const res = await fetch('/api/admins', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, username, password })
+        });
+        if (res.status === 401) return showLoginModal();
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+            document.getElementById('new-admin-name').value = "";
+            document.getElementById('new-admin-username').value = "";
+            document.getElementById('new-admin-password').value = "";
+            msgEl.innerText = `Đã thêm quản trị viên: ${name}`;
+            loadAdmins();
+        } else {
+            msgEl.classList.add('err');
+            msgEl.innerText = data.message || "Không thể thêm tài khoản";
+        }
+    }
+
+    async function handleAddDevice(e) {
+        e.preventDefault();
+        const name = document.getElementById('new-dev-name').value.trim();
+        const room = document.getElementById('new-dev-room').value.trim();
+        const res = await fetch('/api/devices', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, room })
+        });
+        if (res.status === 401) return showLoginModal();
+        if (res.ok) {
+            document.getElementById('new-dev-name').value = "";
+            document.getElementById('new-dev-room').value = "";
+            toggleAddModal(false);
+            loadDevices();
+        }
+    }
+
+    function bindLongPressEvents() {
+        const cards = document.querySelectorAll('.dev-card[data-dev-id]');
+        cards.forEach(card => {
+            const devId = card.getAttribute('data-dev-id');
+            let pressTimer = null;
+            let longPressed = false;
+            let startX = 0;
+            let startY = 0;
+
+            const clearPress = () => {
+                if (pressTimer) {
+                    clearTimeout(pressTimer);
+                    pressTimer = null;
+                }
+                card.classList.remove('pressing');
+            };
+
+            card.addEventListener('pointerdown', (e) => {
+                if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+                longPressed = false;
+                startX = e.clientX;
+                startY = e.clientY;
+                card.classList.add('pressing');
+
+                pressTimer = setTimeout(() => {
+                    longPressed = true;
+                    card.classList.remove('pressing');
+                    openDeviceActionModal(devId);
+                }, LONG_PRESS_MS);
+            });
+
+            card.addEventListener('pointermove', (e) => {
+                if (!pressTimer) return;
+                if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+                    clearPress();
+                }
+            });
+
+            card.addEventListener('pointerup', () => {
+                const wasLongPress = longPressed;
+                clearPress();
+                if (!wasLongPress) {
+                    window.location.href = `/device/${encodeURIComponent(devId)}`;
+                }
+            });
+
+            card.addEventListener('pointercancel', clearPress);
+            card.addEventListener('pointerleave', clearPress);
+
+            card.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                clearPress();
+                openDeviceActionModal(devId);
+            });
+        });
+    }
+
+    function renderDevices(devices) {
+        devicesCache = devices;
+        const grid = document.getElementById('devices-grid');
+        grid.innerHTML = devices.map(d => {
+            const pm25 = Number(d.pm25);
+            const temp = Number(d.temperature);
+            const hum = Number(d.humidity);
+            const pm10 = Number(d.pm10);
+
+            const pm25Danger = pm25 > ALERT_THRESHOLDS.pm25_danger;
+            const tempDanger = temp > ALERT_THRESHOLDS.temperature_danger;
+            const humDanger = hum > ALERT_THRESHOLDS.humidity_danger;
+            const pm10Danger = pm10 > ALERT_THRESHOLDS.pm10_danger;
+            const isDanger = pm25Danger || tempDanger || humDanger || pm10Danger;
+
+            const pm25Mod = !pm25Danger && pm25 > ALERT_THRESHOLDS.pm25_moderate;
+            const tempMod = !tempDanger && temp > ALERT_THRESHOLDS.temperature_moderate;
+            const humMod = !humDanger && hum > ALERT_THRESHOLDS.humidity_moderate;
+            const pm10Mod = !pm10Danger && pm10 > ALERT_THRESHOLDS.pm10_moderate;
+            const isModerate = !isDanger && (pm25Mod || tempMod || humMod || pm10Mod);
+
+            const haloClass = isDanger ? 'halo-high' : (isModerate ? 'halo-moderate' : 'halo-good');
+            const pmClass = pm25Danger ? 'alert-text' : (pm25Mod ? 'moderate-text' : '');
+            const tempClass = tempDanger ? 'mini-alert' : (tempMod ? 'mini-moderate' : '');
+            const humClass = humDanger ? 'mini-alert' : (humMod ? 'mini-moderate' : '');
+            const pm10Class = pm10Danger ? 'mini-alert' : (pm10Mod ? 'mini-moderate' : '');
+
+            return `
+                <div class="dev-card ${haloClass}" data-dev-id="${d.id}" role="button" tabindex="0">
+                    <div class="dev-head">
+                        <div class="dev-name">${d.name}</div>
+                        <span class="dev-state ${d.power ? 'on' : 'off'}">${d.power ? 'ON' : 'OFF'}</span>
+                    </div>
+                    <div class="dev-pm-row">
+                        <div class="dev-pm ${pmClass}">${d.pm25}</div>
+                        <span class="dev-pm-label">PM2.5 (µg/m³)</span>
+                    </div>
+                    <div class="dev-mini">
+                        <div class="${tempClass}"><strong>${d.temperature}°C</strong><br><span>Nhiệt độ</span></div>
+                        <div class="${humClass}"><strong>${d.humidity}%</strong><br><span>Độ ẩm</span></div>
+                        <div class="${pm10Class}"><strong>${d.pm10}</strong><br><span>PM10</span></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        bindLongPressEvents();
+    }
+
+    async function loadDevices() {
+        try {
+            const res = await fetch('/api/devices');
+            if (res.status === 401) return showLoginModal();
+            const data = await res.json();
+            hideLoginModal();
+            renderDevices(data.devices || []);
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    setInterval(loadDevices, 500);
+    loadDevices();
+</script>
+</body>
+</html>

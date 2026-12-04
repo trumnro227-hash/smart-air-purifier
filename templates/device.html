@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshHome - Chi tiết thiết bị</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-app: #F7F7F7;
+            --card-bg: #FFFFFF;
+            --card-sub: #F2F4F7;
+            --border-color: #E5E7EB;
+            --text-main: #111827;
+            --text-sub: #6B7280;
+            --overlay-bg: rgba(17, 24, 39, 0.45);
+            --modal-bg: #FFFFFF;
+            --input-bg: #F9FAFB;
+            --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.05);
+            --shadow-app: 0 20px 50px rgba(15, 23, 42, 0.08);
+
+            --teal-primary: #00B894;
+            --teal-accent: #13C2C2;
+            --teal-soft: rgba(0, 184, 148, 0.14);
+            --coral-power: #FF6900;
+            --coral-soft: rgba(255, 105, 0, 0.14);
+
+            --aqi-good: #00D2A0;
+            --aqi-moderate: #FAAD14;
+            --aqi-high: #F5222D;
+        }
+
+        [data-theme="dark"] {
+            --bg-app: #141414;
+            --card-bg: #242424;
+            --card-sub: #1C1C1C;
+            --border-color: #333333;
+            --text-main: #F5F5F5;
+            --text-sub: #A3A3A3;
+            --overlay-bg: rgba(0, 0, 0, 0.72);
+            --modal-bg: #242424;
+            --input-bg: #191919;
+            --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.35);
+            --shadow-app: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 16px;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--overlay-bg);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 50;
+        }
+        .login-overlay.hidden { display: none; }
+        .login-card {
+            width: 100%;
+            max-width: 360px;
+            background: var(--modal-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 28px 24px;
+            box-shadow: var(--shadow-app);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .login-card h2 { text-align: center; font-size: 20px; color: var(--text-main); }
+        .login-card input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 14px;
+        }
+        .login-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 14px;
+            background: var(--teal-primary);
+            color: #FFFFFF;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .login-error { min-height: 18px; font-size: 12px; color: var(--aqi-high); text-align: center; }
+
+        .app-container {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: var(--shadow-app);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+        }
+        .app-container::before {
+            content: "";
+            position: absolute;
+            top: 48px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 260px;
+            pointer-events: none;
+            background: radial-gradient(circle, var(--halo-glow, rgba(0, 210, 160, 0.20)) 0%, transparent 72%);
+            filter: blur(18px);
+            z-index: 0;
+            transition: background 0.35s ease;
+        }
+        .app-container > * { position: relative; z-index: 1; }
+        .app-container.alert-moderate {
+            --halo-glow: rgba(250, 173, 20, 0.24);
+            border-color: rgba(250, 173, 20, 0.55);
+        }
+        .app-container.alert-danger {
+            --halo-glow: rgba(245, 34, 45, 0.26);
+            border-color: rgba(245, 34, 45, 0.6);
+        }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--teal-primary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .nav-right { display: flex; align-items: center; gap: 6px; }
+        .theme-mini-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logout-btn {
+            padding: 6px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-sub);
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .logout-btn:hover { color: var(--teal-primary); border-color: var(--teal-primary); }
+
+        .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .header h1 { font-size: 20px; font-weight: 700; color: var(--text-main); }
+        .header p { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+        .status-badge {
+            font-size: 11px;
+            color: var(--text-sub);
+            background: var(--card-sub);
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .aqi-ring-wrapper { position: relative; width: 200px; height: 200px; margin: 2px auto; display: flex; justify-content: center; align-items: center; }
+        .aqi-halo {
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 210, 160, 0.28) 38%, rgba(0, 210, 160, 0.08) 62%, transparent 75%);
+            filter: blur(10px);
+            pointer-events: none;
+            transition: background 0.35s ease;
+        }
+        .aqi-ring {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(var(--aqi-good) 0% 65%, rgba(148, 163, 184, 0.16) 65% 100%);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
+            transition: background 0.4s ease;
+            z-index: 1;
+        }
+        .aqi-center { position: absolute; text-align: center; z-index: 2; }
+        .aqi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-sub); }
+        .aqi-value { font-size: 44px; font-weight: 800; line-height: 1.1; margin: 4px 0; color: var(--text-main); }
+        .aqi-unit { font-size: 11px; color: var(--text-sub); }
+        .aqi-status { font-size: 13px; font-weight: 700; margin-top: 4px; color: var(--aqi-good); }
+
+        .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .metric-card {
+            background: var(--card-sub);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 12px 8px;
+            text-align: center;
+            box-shadow: var(--shadow-card);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .metric-card.alert-moderate { border: 1.5px solid var(--aqi-moderate); box-shadow: 0 0 12px rgba(250, 173, 20, 0.22); }
+        .metric-card.alert-danger { border: 1.5px solid var(--aqi-high); box-shadow: 0 0 14px rgba(245, 34, 45, 0.25); }
+        .metric-val { font-size: 16px; font-weight: 700; color: var(--text-main); }
+        .metric-lbl { font-size: 11px; color: var(--text-sub); margin-top: 3px; }
+        .val-moderate { color: var(--aqi-moderate); }
+        .val-alert { color: var(--aqi-high); }
+
+        .fan-box {
+            background: var(--card-sub);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 14px 16px;
+        }
+        .fan-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; color: var(--text-sub); }
+        .fan-header strong { color: var(--teal-primary); font-size: 15px; }
+        input[type="range"] { width: 100%; accent-color: var(--teal-primary); cursor: pointer; }
+
+        .controls-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .ctrl-btn {
+            background: var(--card-sub);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 12px 4px;
+            color: var(--text-sub);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .ctrl-btn svg { width: 20px; height: 20px; fill: currentColor; }
+        .ctrl-btn.active {
+            background: var(--teal-soft);
+            border-color: var(--teal-primary);
+            color: var(--teal-primary);
+            box-shadow: 0 0 14px rgba(0, 184, 148, 0.18);
+        }
+        .ctrl-btn.power-on {
+            background: var(--coral-soft);
+            border-color: var(--coral-power);
+            color: var(--coral-power);
+            box-shadow: 0 0 14px rgba(255, 105, 0, 0.22);
+        }
+        .ctrl-btn.power-off {
+            background: var(--card-sub);
+            border-color: var(--border-color);
+            color: var(--text-sub);
+        }
+
+        .chart-box {
+            background: var(--card-sub);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 14px;
+        }
+        .chart-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .chart-title { font-size: 12px; color: var(--text-sub); }
+        .period-switch { display: flex; gap: 6px; }
+        .period-btn {
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-sub);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .period-btn.active {
+            background: var(--teal-soft);
+            border-color: var(--teal-primary);
+            color: var(--teal-primary);
+        }
+        .chart-box canvas {
+            width: 100% !important;
+            height: 150px !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-overlay {% if logged_in %}hidden{% endif %}" id="login-overlay">
+    <form class="login-card" onsubmit="handleLogin(event)">
+        <h2>FreshHome</h2>
+        <input type="text" id="login-username" placeholder="Tài khoản (user)" required>
+        <input type="password" id="login-password" placeholder="Mật khẩu (1234)" required>
+        <div class="login-error" id="login-error"></div>
+        <button type="submit" class="login-btn">Đăng nhập</button>
+    </form>
+</div>
+
+<div class="app-container" id="app-container">
+    <div class="top-nav">
+        <a class="back-link" href="/" title="Tất cả máy lọc" aria-label="Tất cả máy lọc"><</a>
+        <div class="nav-right">
+            <button type="button" class="theme-mini-btn" id="btn-toggle-theme" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối">🌙</button>
+            <button type="button" class="logout-btn" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <div>
+            <h1 id="dev-name">Đang tải...</h1>
+            <p id="dev-room">{{ device_id }}</p>
+        </div>
+        <span class="status-badge" id="last-updated">--:--:--</span>
+    </div>
+
+    <div class="aqi-ring-wrapper">
+        <div class="aqi-halo" id="aqi-halo"></div>
+        <div class="aqi-ring" id="aqi-ring"></div>
+        <div class="aqi-center">
+            <div class="aqi-label">PM 2.5</div>
+            <div class="aqi-value" id="pm25-val">--</div>
+            <div class="aqi-unit">µg/m³</div>
+            <div class="aqi-status" id="aqi-status">Đang cập nhật</div>
+        </div>
+    </div>
+
+    <div class="metrics-grid">
+        <div class="metric-card" id="card-temp">
+            <div class="metric-val" id="temp-val">--°C</div>
+            <div class="metric-lbl">Nhiệt độ</div>
+        </div>
+        <div class="metric-card" id="card-hum">
+            <div class="metric-val" id="hum-val">--%</div>
+            <div class="metric-lbl">Độ ẩm</div>
+        </div>
+        <div class="metric-card" id="card-pm10">
+            <div class="metric-val" id="pm10-val">--</div>
+            <div class="metric-lbl">PM10</div>
+        </div>
+    </div>
+
+    <div class="fan-box">
+        <div class="fan-header">
+            <span>Công suất quạt</span>
+            <strong id="fan-val">0%</strong>
+        </div>
+        <input type="range" id="fan-slider" min="0" max="100" value="0"
+               oninput="previewFan(this.value)" onchange="setFanSpeed(this.value)">
+    </div>
+
+    <div class="controls-grid">
+        <button class="ctrl-btn" id="btn-power" onclick="togglePower()">
+            <svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+            <span id="power-label">Nguồn</span>
+        </button>
+        <button class="ctrl-btn" id="btn-auto" onclick="setMode('auto')">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17.93V18h-2v1.93A8 8 0 0 1 4.07 13H6v-2H4.07A8 8 0 0 1 11 4.07V6h2V4.07A8 8 0 0 1 19.93 11H18v2h1.93A8 8 0 0 1 13 19.93z"/></svg>
+            <span>Tự động</span>
+        </button>
+        <button class="ctrl-btn" id="btn-sleep" onclick="setMode('sleep')">
+            <svg viewBox="0 0 24 24"><path d="M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.72 0 6.97-2.03 8.69-5.05-4.79.8-9.28-2.88-9.28-7.77 0-2.82 1.5-5.29 3.74-6.64-.26-.25-.53-.45-.81-.52z"/></svg>
+            <span>Ban đêm</span>
+        </button>
+        <button class="ctrl-btn" id="btn-turbo" onclick="setMode('turbo')">
+            <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+            <span>Tăng cường</span>
+        </button>
+    </div>
+
+    <div class="chart-box">
+        <div class="chart-top">
+            <div class="chart-title" id="chart-title">Lịch sử PM2.5 theo giờ (µg/m³)</div>
+            <div class="period-switch">
+                <button type="button" class="period-btn active" id="btn-period-hourly" onclick="setHistoryPeriod('hourly')">Theo giờ</button>
+                <button type="button" class="period-btn" id="btn-period-daily" onclick="setHistoryPeriod('daily')">Theo ngày</button>
+            </div>
+        </div>
+        <canvas id="pmChart" height="150"></canvas>
+    </div>
+</div>
+
+<script>
+    const DEVICE_ID = {{ device_id | tojson }};
+    const ALERT_THRESHOLDS = {
+        pm25_moderate: 35,
+        pm25_danger: 75,
+        temperature_moderate: 30,
+        temperature_danger: 35,
+        humidity_moderate: 70,
+        humidity_danger: 80,
+        pm10_moderate: 50,
+        pm10_danger: 100
+    };
+    const THEME_STORAGE_KEY = 'freshhome_theme';
+
+    let currentState = { power: true, mode: 'auto', fan_speed: 45 };
+    let isDraggingSlider = false;
+    let historyPeriod = 'hourly';
+
+    const ctx = document.getElementById('pmChart').getContext('2d');
+    const pmChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'PM2.5',
+                data: [],
+                borderColor: '#00B894',
+                backgroundColor: 'rgba(0, 184, 148, 0.14)',
+                borderWidth: 2,
+                tension: 0.35,
+                fill: true,
+                pointRadius: 2.5
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: '#6B7280', maxTicksLimit: 6 }, grid: { display: false } },
+                y: { ticks: { color: '#6B7280' }, grid: { color: 'rgba(148, 163, 184, 0.14)' }, beginAtZero: true }
+            }
+        }
+    });
+
+    function syncChartTheme(theme) {
+        const tickColor = theme === 'dark' ? '#A3A3A3' : '#6B7280';
+        const gridColor = theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
+        pmChart.options.scales.x.ticks.color = tickColor;
+        pmChart.options.scales.y.ticks.color = tickColor;
+        pmChart.options.scales.y.grid.color = gridColor;
+        pmChart.update();
+    }
+
+    function applyTheme(theme) {
+        const nextTheme = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', nextTheme);
+        localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+        const btn = document.getElementById('btn-toggle-theme');
+        if (btn) {
+            btn.innerText = nextTheme === 'dark' ? '☀️' : '🌙';
+            btn.title = nextTheme === 'dark' ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối';
+        }
+        syncChartTheme(nextTheme);
+    }
+
+    function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        applyTheme(current === 'light' ? 'dark' : 'light');
+    }
+
+    applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
+
+    function showLoginModal(msg = "") {
+        document.getElementById('login-error').innerText = msg;
+        document.getElementById('login-overlay').classList.remove('hidden');
+    }
+
+    function hideLoginModal() {
+        document.getElementById('login-error').innerText = "";
+        document.getElementById('login-overlay').classList.add('hidden');
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value;
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+            document.getElementById('login-password').value = "";
+            hideLoginModal();
+            fetchStatus();
+            fetchHistory();
+        } else {
+            document.getElementById('login-error').innerText = data.message || "Sai thông tin";
+        }
+    }
+
+    async function handleLogout() {
+        await fetch('/api/logout', { method: 'POST' });
+        showLoginModal();
+    }
+
+    function getAqiInfo(pm25) {
+        if (pm25 <= ALERT_THRESHOLDS.pm25_moderate) return { text: 'Không khí Tốt', color: '#00D2A0', pct: Math.min(100, (pm25 / 150) * 100) };
+        if (pm25 <= ALERT_THRESHOLDS.pm25_danger) return { text: 'Ô nhiễm Trung bình', color: '#FAAD14', pct: Math.min(100, (pm25 / 150) * 100) };
+        return { text: 'Ô nhiễm Cao', color: '#F5222D', pct: 100 };
+    }
+
+    function applyAlertStyles(data) {
+        const pm25 = Number(data.pm25);
+        const temp = Number(data.temperature);
+        const hum = Number(data.humidity);
+        const pm10 = Number(data.pm10);
+
+        const pm25Danger = pm25 > ALERT_THRESHOLDS.pm25_danger;
+        const tempDanger = temp > ALERT_THRESHOLDS.temperature_danger;
+        const humDanger = hum > ALERT_THRESHOLDS.humidity_danger;
+        const pm10Danger = pm10 > ALERT_THRESHOLDS.pm10_danger;
+        const anyDanger = pm25Danger || tempDanger || humDanger || pm10Danger;
+
+        const pm25Mod = !pm25Danger && pm25 > ALERT_THRESHOLDS.pm25_moderate;
+        const tempMod = !tempDanger && temp > ALERT_THRESHOLDS.temperature_moderate;
+        const humMod = !humDanger && hum > ALERT_THRESHOLDS.humidity_moderate;
+        const pm10Mod = !pm10Danger && pm10 > ALERT_THRESHOLDS.pm10_moderate;
+        const anyMod = !anyDanger && (pm25Mod || tempMod || humMod || pm10Mod);
+
+        const container = document.getElementById('app-container');
+        container.classList.remove('alert-moderate', 'alert-danger');
+        if (anyDanger) container.classList.add('alert-danger');
+        else if (anyMod) container.classList.add('alert-moderate');
+
+        const setCardAlert = (cardId, valId, isD, isM) => {
+            const card = document.getElementById(cardId);
+            const val = document.getElementById(valId);
+            card.classList.remove('alert-moderate', 'alert-danger');
+            val.classList.remove('val-moderate', 'val-alert');
+            if (isD) {
+                card.classList.add('alert-danger');
+                val.classList.add('val-alert');
+            } else if (isM) {
+                card.classList.add('alert-moderate');
+                val.classList.add('val-moderate');
+            }
+        };
+
+        setCardAlert('card-temp', 'temp-val', tempDanger, tempMod);
+        setCardAlert('card-hum', 'hum-val', humDanger, humMod);
+        setCardAlert('card-pm10', 'pm10-val', pm10Danger, pm10Mod);
+    }
+
+    function updateUI(data) {
+        currentState = {
+            power: Boolean(data.power),
+            mode: data.mode || 'auto',
+            fan_speed: Number(data.fan_speed ?? 0)
+        };
+
+        document.getElementById('dev-name').innerText = data.name || DEVICE_ID;
+        document.getElementById('dev-room').innerText = `${data.room || 'ESP32 Node'} • ID: ${DEVICE_ID}`;
+        document.getElementById('last-updated').innerText = data.last_updated || '--:--:--';
+        document.getElementById('pm25-val').innerText = data.pm25;
+        document.getElementById('temp-val').innerText = `${data.temperature}°C`;
+        document.getElementById('hum-val').innerText = `${data.humidity}%`;
+        document.getElementById('pm10-val').innerText = data.pm10;
+
+        if (!isDraggingSlider) {
+            document.getElementById('fan-slider').value = currentState.fan_speed;
+            document.getElementById('fan-val').innerText = `${currentState.fan_speed}%`;
+        }
+
+        const aqi = getAqiInfo(Number(data.pm25));
+        const statusEl = document.getElementById('aqi-status');
+        statusEl.innerText = currentState.power ? aqi.text : 'Đã tắt nguồn';
+        statusEl.style.color = currentState.power ? aqi.color : '#6B7280';
+
+        const ring = document.getElementById('aqi-ring');
+        const halo = document.getElementById('aqi-halo');
+        const ringColor = currentState.power ? aqi.color : '#9CA3AF';
+        const pct = currentState.power ? aqi.pct : 0;
+        ring.style.background = `conic-gradient(${ringColor} 0% ${pct}%, rgba(148, 163, 184, 0.16) ${pct}% 100%)`;
+        halo.style.background = currentState.power
+            ? `radial-gradient(circle, ${aqi.color}47 36%, ${aqi.color}14 62%, transparent 76%)`
+            : 'radial-gradient(circle, rgba(156, 163, 175, 0.12) 40%, transparent 75%)';
+
+        applyAlertStyles(data);
+
+        const btnPower = document.getElementById('btn-power');
+        btnPower.classList.toggle('power-on', currentState.power);
+        btnPower.classList.toggle('power-off', !currentState.power);
+        document.getElementById('power-label').innerText = currentState.power ? 'Bật' : 'Tắt';
+
+        ['auto', 'sleep', 'turbo'].forEach(m => {
+            document.getElementById(`btn-${m}`).classList.toggle('active', currentState.power && currentState.mode === m);
+        });
+    }
+
+    async function fetchStatus() {
+        try {
+            const res = await fetch(`/api/status?device_id=${encodeURIComponent(DEVICE_ID)}`);
+            if (res.status === 401) return showLoginModal();
+            if (res.status === 404) {
+                window.location.href = '/';
+                return;
+            }
+            if (!res.ok) return;
+            const data = await res.json();
+            hideLoginModal();
+            updateUI(data);
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function setHistoryPeriod(period) {
+        historyPeriod = period;
+        document.getElementById('btn-period-hourly').classList.toggle('active', period === 'hourly');
+        document.getElementById('btn-period-daily').classList.toggle('active', period === 'daily');
+        document.getElementById('chart-title').innerText =
+            period === 'daily' ? 'Lịch sử PM2.5 trung bình theo ngày (µg/m³)' : 'Lịch sử PM2.5 theo giờ (µg/m³)';
+        fetchHistory();
+    }
+
+    async function fetchHistory() {
+        try {
+            const res = await fetch(`/api/history/${encodeURIComponent(DEVICE_ID)}?period=${historyPeriod}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const rows = data.rows || [];
+            pmChart.data.labels = rows.map(r => historyPeriod === 'daily' ? r.date.slice(5) : (r.label || r.time));
+            pmChart.data.datasets[0].data = rows.map(r => Number(r.pm25) || 0);
+            pmChart.update();
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function sendControl(payload) {
+        const res = await fetch('/api/control', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ device_id: DEVICE_ID, ...payload })
+        });
+        if (res.status === 401) return showLoginModal();
+        const data = await res.json();
+        if (data.state) updateUI(data.state);
+    }
+
+    function togglePower() { sendControl({ power: !currentState.power }); }
+    function setMode(mode) { sendControl({ power: true, mode }); }
+    function previewFan(val) {
+        isDraggingSlider = true;
+        document.getElementById('fan-val').innerText = `${val}%`;
+    }
+    async function setFanSpeed(val) {
+        await sendControl({ power: true, fan_speed: Number(val) });
+        isDraggingSlider = false;
+    }
+
+    setInterval(fetchStatus, 500);
+    setInterval(fetchHistory, 500);
+    fetchStatus();
+    fetchHistory();
+</script>
+</body>
+</html>

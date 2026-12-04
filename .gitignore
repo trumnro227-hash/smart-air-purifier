@@ -1,0 +1,12 @@
+serviceAccountKey.json
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.tmp/
+android/
+caches/
+daemon/
+native/
+wrapper/
