@@ -7,61 +7,151 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg-app: #F7F7F7;
-            --card-bg: #FFFFFF;
-            --card-sub: #F2F4F7;
-            --border-color: #E5E7EB;
-            --text-main: #111827;
-            --text-sub: #6B7280;
-            --overlay-bg: rgba(17, 24, 39, 0.45);
-            --modal-bg: #FFFFFF;
-            --input-bg: #F9FAFB;
-            --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.05);
-            --shadow-app: 0 20px 50px rgba(15, 23, 42, 0.08);
+            --bg-base: #E8F1F5;
+            --bg-mesh-1: rgba(0, 210, 160, 0.28);
+            --bg-mesh-2: rgba(56, 189, 248, 0.26);
+            --bg-mesh-3: rgba(167, 139, 250, 0.18);
+
+            /* Liquid Glass Tokens - Light */
+            --glass-bg: rgba(255, 255, 255, 0.56);
+            --glass-sub: rgba(255, 255, 255, 0.44);
+            --glass-modal: rgba(255, 255, 255, 0.78);
+            --glass-input: rgba(255, 255, 255, 0.62);
+            --glass-border: rgba(255, 255, 255, 0.80);
+            --glass-border-bottom: rgba(255, 255, 255, 0.35);
+            --glass-specular: inset 0 1.5px 1px rgba(255, 255, 255, 0.94), inset 0 -1px 1px rgba(15, 23, 42, 0.04);
+            --glass-shadow: 0 12px 32px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+            --glass-shadow-app: 0 24px 64px rgba(15, 23, 42, 0.12);
+
+            --text-main: #0F172A;
+            --text-sub: #475569;
+            --overlay-bg: rgba(15, 23, 42, 0.36);
 
             --teal-primary: #00B894;
             --teal-accent: #13C2C2;
-            --teal-soft: rgba(0, 184, 148, 0.14);
+            --teal-soft: rgba(0, 184, 148, 0.20);
             --coral-power: #FF6900;
-            --coral-soft: rgba(255, 105, 0, 0.14);
+            --coral-soft: rgba(255, 105, 0, 0.20);
 
-            --aqi-good: #00D2A0;
-            --aqi-moderate: #FAAD14;
-            --aqi-high: #F5222D;
+            --aqi-good: #00C49A;
+            --aqi-moderate: #F59E0B;
+            --aqi-high: #EF4444;
         }
 
         [data-theme="dark"] {
-            --bg-app: #141414;
-            --card-bg: #242424;
-            --card-sub: #1C1C1C;
-            --border-color: #333333;
-            --text-main: #F5F5F5;
-            --text-sub: #A3A3A3;
-            --overlay-bg: rgba(0, 0, 0, 0.72);
-            --modal-bg: #242424;
-            --input-bg: #191919;
-            --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.35);
-            --shadow-app: 0 24px 60px rgba(0, 0, 0, 0.65);
+            --bg-base: #090D16;
+            --bg-mesh-1: rgba(0, 184, 148, 0.22);
+            --bg-mesh-2: rgba(14, 165, 233, 0.20);
+            --bg-mesh-3: rgba(139, 92, 246, 0.18);
+
+            /* Liquid Glass Tokens - Dark */
+            --glass-bg: rgba(26, 32, 46, 0.54);
+            --glass-sub: rgba(18, 23, 34, 0.48);
+            --glass-modal: rgba(24, 30, 44, 0.82);
+            --glass-input: rgba(15, 20, 30, 0.55);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --glass-border-bottom: rgba(255, 255, 255, 0.06);
+            --glass-specular: inset 0 1.5px 1px rgba(255, 255, 255, 0.24), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+            --glass-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+            --glass-shadow-app: 0 28px 72px rgba(0, 0, 0, 0.72);
+
+            --text-main: #F8FAFC;
+            --text-sub: #94A3B8;
+            --overlay-bg: rgba(2, 6, 23, 0.68);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
 
         body {
-            background-color: var(--bg-app);
+            background-color: var(--bg-base);
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            padding: 16px;
-            transition: background-color 0.25s ease, color 0.25s ease;
+            padding: 14px;
+            position: relative;
+            overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.3s ease;
+        }
+
+        body::before, body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(75px);
+            pointer-events: none;
+            z-index: 0;
+            animation: liquidFloat 14s ease-in-out infinite alternate;
+        }
+        body::before {
+            width: 380px;
+            height: 380px;
+            top: -80px;
+            left: -70px;
+            background: radial-gradient(circle, var(--bg-mesh-1), var(--bg-mesh-2));
+        }
+        body::after {
+            width: 340px;
+            height: 340px;
+            bottom: -70px;
+            right: -50px;
+            background: radial-gradient(circle, var(--bg-mesh-2), var(--bg-mesh-3));
+            animation-delay: -7s;
+        }
+
+        @keyframes liquidFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(24px, 18px) scale(1.07); }
+            100% { transform: translate(-16px, 28px) scale(0.95); }
+        }
+
+        @keyframes liquidPulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+
+        @keyframes glassPopIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes snowDrift {
+            0% { transform: translateY(-8px) rotate(0deg); opacity: 0.45; }
+            50% { transform: translateY(8px) rotate(14deg); opacity: 0.85; }
+            100% { transform: translateY(-5px) rotate(-10deg); opacity: 0.5; }
+        }
+
+        .xmas-snow-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .xmas-flake {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.75);
+            text-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+            animation: snowDrift 5s ease-in-out infinite;
+            user-select: none;
+        }
+        [data-theme="dark"] .xmas-flake {
+            color: rgba(226, 232, 240, 0.36);
         }
 
         .login-overlay {
             position: fixed;
             inset: 0;
             background: var(--overlay-bg);
-            backdrop-filter: blur(8px);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -72,73 +162,82 @@
         .login-card {
             width: 100%;
             max-width: 360px;
-            background: var(--modal-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
-            padding: 28px 24px;
-            box-shadow: var(--shadow-app);
+            background: var(--glass-modal);
+            backdrop-filter: blur(32px) saturate(200%);
+            -webkit-backdrop-filter: blur(32px) saturate(200%);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 30px 24px;
+            box-shadow: var(--glass-shadow-app), var(--glass-specular);
             display: flex;
             flex-direction: column;
             gap: 14px;
+            animation: glassPopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .login-card h2 { text-align: center; font-size: 20px; color: var(--text-main); }
+        .login-card h2 { text-align: center; font-size: 22px; font-weight: 800; color: var(--text-main); }
         .login-card input {
             width: 100%;
-            padding: 12px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            background: var(--input-bg);
+            padding: 13px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-input);
             color: var(--text-main);
             font-size: 14px;
+            outline: none;
         }
         .login-btn {
-            padding: 12px;
+            padding: 13px;
             border: none;
-            border-radius: 14px;
-            background: var(--teal-primary);
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--teal-primary), var(--teal-accent));
             color: #FFFFFF;
             font-weight: 700;
             cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 184, 148, 0.3), inset 0 1px 1px rgba(255,255,255,0.45);
         }
         .login-error { min-height: 18px; font-size: 12px; color: var(--aqi-high); text-align: center; }
 
         .app-container {
             position: relative;
+            z-index: 1;
             overflow: hidden;
             width: 100%;
             max-width: 440px;
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 28px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(32px) saturate(200%);
+            -webkit-backdrop-filter: blur(32px) saturate(200%);
+            border: 1px solid var(--glass-border);
+            border-bottom-color: var(--glass-border-bottom);
+            border-radius: 34px;
             padding: 20px;
-            box-shadow: var(--shadow-app);
+            box-shadow: var(--glass-shadow-app), var(--glass-specular);
             display: flex;
             flex-direction: column;
-            gap: 16px;
-            transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+            gap: 15px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
         }
         .app-container::before {
             content: "";
             position: absolute;
-            top: 48px;
+            top: 42px;
             left: 50%;
             transform: translateX(-50%);
-            width: 320px;
-            height: 260px;
+            width: 340px;
+            height: 280px;
             pointer-events: none;
-            background: radial-gradient(circle, var(--halo-glow, rgba(0, 210, 160, 0.20)) 0%, transparent 72%);
-            filter: blur(18px);
+            background: radial-gradient(circle, var(--halo-glow, rgba(0, 210, 160, 0.28)) 0%, transparent 72%);
+            filter: blur(22px);
             z-index: 0;
-            transition: background 0.35s ease;
+            transition: background 0.4s ease;
         }
         .app-container > * { position: relative; z-index: 1; }
         .app-container.alert-moderate {
-            --halo-glow: rgba(250, 173, 20, 0.24);
-            border-color: rgba(250, 173, 20, 0.55);
+            --halo-glow: rgba(245, 158, 11, 0.30);
+            border-color: rgba(245, 158, 11, 0.55);
         }
         .app-container.alert-danger {
-            --halo-glow: rgba(245, 34, 45, 0.26);
-            border-color: rgba(245, 34, 45, 0.6);
+            --halo-glow: rgba(239, 68, 68, 0.34);
+            border-color: rgba(239, 68, 68, 0.6);
         }
 
         .top-nav {
@@ -148,62 +247,101 @@
             gap: 8px;
         }
         .back-link {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--glass-sub);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-specular);
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
             color: var(--teal-primary);
             text-decoration: none;
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 16px;
+            font-weight: 800;
             line-height: 1;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .nav-right { display: flex; align-items: center; gap: 6px; }
+        .back-link:active { transform: scale(0.9); }
+
+        .xmas-banner-pill {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(225, 29, 72, 0.12);
+            color: #E11D48;
+            border: 1px solid rgba(225, 29, 72, 0.26);
+            box-shadow: var(--glass-specular);
+            white-space: nowrap;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
         .theme-mini-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            background: var(--input-bg);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-sub);
+            box-shadow: var(--glass-specular);
             color: var(--text-main);
             font-size: 13px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .logout-btn {
-            padding: 6px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            background: var(--input-bg);
-            color: var(--text-sub);
-            font-size: 12px;
-            cursor: pointer;
-        }
-        .logout-btn:hover { color: var(--teal-primary); border-color: var(--teal-primary); }
+        .theme-mini-btn:active { transform: scale(0.9); }
 
-        .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-        .header h1 { font-size: 20px; font-weight: 700; color: var(--text-main); }
-        .header p { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
         .status-badge {
             font-size: 11px;
-            color: var(--text-sub);
-            background: var(--card-sub);
-            border: 1px solid var(--border-color);
-            padding: 4px 10px;
-            border-radius: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            background: var(--glass-sub);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-specular);
+            padding: 6px 11px;
+            border-radius: 999px;
             white-space: nowrap;
         }
 
-        .aqi-ring-wrapper { position: relative; width: 200px; height: 200px; margin: 2px auto; display: flex; justify-content: center; align-items: center; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .title-row { display: inline-flex; align-items: center; gap: 6px; }
+        .header h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; color: var(--text-main); }
+        .header p { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+
+        .aqi-ring-wrapper {
+            position: relative;
+            width: 206px;
+            height: 206px;
+            margin: 2px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
         .aqi-halo {
             position: absolute;
-            width: 220px;
-            height: 220px;
+            width: 230px;
+            height: 230px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 210, 160, 0.28) 38%, rgba(0, 210, 160, 0.08) 62%, transparent 75%);
-            filter: blur(10px);
+            background: radial-gradient(circle, rgba(0, 210, 160, 0.32) 38%, rgba(0, 210, 160, 0.10) 62%, transparent 75%);
+            filter: blur(14px);
             pointer-events: none;
+            animation: liquidPulse 4.5s ease-in-out infinite;
             transition: background 0.35s ease;
         }
         .aqi-ring {
@@ -211,115 +349,295 @@
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            background: conic-gradient(var(--aqi-good) 0% 65%, rgba(148, 163, 184, 0.16) 65% 100%);
-            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
-            mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
+            background: conic-gradient(var(--aqi-good) 0% 65%, rgba(148, 163, 184, 0.18) 65% 100%);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
             transition: background 0.4s ease;
             z-index: 1;
         }
-        .aqi-center { position: absolute; text-align: center; z-index: 2; }
-        .aqi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-sub); }
-        .aqi-value { font-size: 44px; font-weight: 800; line-height: 1.1; margin: 4px 0; color: var(--text-main); }
+        .aqi-center {
+            position: absolute;
+            width: 166px;
+            height: 166px;
+            border-radius: 50%;
+            background: var(--glass-sub);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-specular), 0 10px 26px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 2;
+        }
+        .aqi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-sub); }
+        .aqi-value { font-size: 46px; font-weight: 800; letter-spacing: -1px; line-height: 1.05; margin: 3px 0; color: var(--text-main); }
         .aqi-unit { font-size: 11px; color: var(--text-sub); }
-        .aqi-status { font-size: 13px; font-weight: 700; margin-top: 4px; color: var(--aqi-good); }
+        .aqi-status { font-size: 12px; font-weight: 700; margin-top: 4px; color: var(--aqi-good); }
 
         .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .metric-card {
-            background: var(--card-sub);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 12px 8px;
+            background: var(--glass-sub);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 13px 8px;
             text-align: center;
-            box-shadow: var(--shadow-card);
-            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: var(--glass-shadow), var(--glass-specular);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
         }
-        .metric-card.alert-moderate { border: 1.5px solid var(--aqi-moderate); box-shadow: 0 0 12px rgba(250, 173, 20, 0.22); }
-        .metric-card.alert-danger { border: 1.5px solid var(--aqi-high); box-shadow: 0 0 14px rgba(245, 34, 45, 0.25); }
-        .metric-val { font-size: 16px; font-weight: 700; color: var(--text-main); }
-        .metric-lbl { font-size: 11px; color: var(--text-sub); margin-top: 3px; }
+        .metric-card:hover { transform: translateY(-2px); }
+        .metric-card.alert-moderate { border: 1.5px solid var(--aqi-moderate); box-shadow: 0 0 16px rgba(245, 158, 11, 0.25), var(--glass-specular); }
+        .metric-card.alert-danger { border: 1.5px solid var(--aqi-high); box-shadow: 0 0 18px rgba(239, 68, 68, 0.28), var(--glass-specular); }
+        .metric-val { font-size: 17px; font-weight: 800; color: var(--text-main); }
+        .metric-lbl { font-size: 11px; color: var(--text-sub); margin-top: 3px; font-weight: 500; }
         .val-moderate { color: var(--aqi-moderate); }
         .val-alert { color: var(--aqi-high); }
 
-        .fan-box {
-            background: var(--card-sub);
-            border: 1px solid var(--border-color);
-            border-radius: 18px;
-            padding: 14px 16px;
+        /* Xiaomi Filter Life Liquid Glass Card */
+        .filter-box {
+            background: var(--glass-sub);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 15px 16px;
+            box-shadow: var(--glass-shadow), var(--glass-specular);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
-        .fan-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; color: var(--text-sub); }
-        .fan-header strong { color: var(--teal-primary); font-size: 15px; }
-        input[type="range"] { width: 100%; accent-color: var(--teal-primary); cursor: pointer; }
-
-        .controls-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-        .ctrl-btn {
-            background: var(--card-sub);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 12px 4px;
-            color: var(--text-sub);
+        .filter-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .filter-title-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .filter-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .filter-sub {
             font-size: 11px;
-            font-weight: 600;
+            color: var(--text-sub);
+        }
+        .filter-pct-badge {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--aqi-good);
+            white-space: nowrap;
+        }
+        .filter-pct-badge.moderate { color: var(--aqi-moderate); }
+        .filter-pct-badge.low { color: var(--aqi-high); }
+
+        .filter-progress-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.22);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+        }
+        .filter-progress-fill {
+            height: 100%;
+            width: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--teal-primary), var(--aqi-good));
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55);
+            transition: width 0.4s ease, background 0.3s ease;
+        }
+        .filter-progress-fill.moderate {
+            background: linear-gradient(90deg, #F59E0B, #FBBF24);
+        }
+        .filter-progress-fill.low {
+            background: linear-gradient(90deg, #EF4444, #F87171);
+        }
+
+        .filter-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+        .filter-countdown-text strong {
+            color: var(--text-main);
+            font-weight: 700;
+        }
+        .btn-reset-filter {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-input);
+            color: var(--teal-primary);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: var(--glass-specular);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s;
+            white-space: nowrap;
+        }
+        .btn-reset-filter:hover {
+            background: var(--teal-soft);
+            border-color: var(--teal-primary);
+        }
+        .btn-reset-filter:active {
+            transform: scale(0.93);
+        }
+
+        .fan-box {
+            background: var(--glass-sub);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 14px 16px;
+            box-shadow: var(--glass-shadow), var(--glass-specular);
+        }
+        .fan-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 12px; color: var(--text-sub); font-weight: 600; }
+        .fan-header strong { color: var(--teal-primary); font-size: 16px; font-weight: 800; }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.25);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            border: 2px solid var(--teal-primary);
+            box-shadow: 0 4px 12px rgba(0, 184, 148, 0.35), inset 0 1.5px 1px #FFFFFF;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.22);
+        }
+
+        .controls-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .ctrl-btn {
+            background: var(--glass-sub);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 13px 6px;
+            color: var(--text-sub);
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 6px;
-            transition: all 0.2s ease;
+            box-shadow: var(--glass-shadow), var(--glass-specular);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background 0.25s ease,
+                        border-color 0.25s ease,
+                        box-shadow 0.25s ease,
+                        color 0.25s ease;
         }
-        .ctrl-btn svg { width: 20px; height: 20px; fill: currentColor; }
+        .ctrl-btn:active { transform: scale(0.91); }
+        .ctrl-btn svg { width: 21px; height: 21px; fill: currentColor; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .ctrl-btn.active svg, .ctrl-btn.power-on svg { transform: scale(1.08); }
+
         .ctrl-btn.active {
             background: var(--teal-soft);
             border-color: var(--teal-primary);
             color: var(--teal-primary);
-            box-shadow: 0 0 14px rgba(0, 184, 148, 0.18);
+            box-shadow: 0 8px 20px rgba(0, 184, 148, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.6);
         }
         .ctrl-btn.power-on {
             background: var(--coral-soft);
             border-color: var(--coral-power);
             color: var(--coral-power);
-            box-shadow: 0 0 14px rgba(255, 105, 0, 0.22);
+            box-shadow: 0 8px 20px rgba(255, 105, 0, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.6);
         }
         .ctrl-btn.power-off {
-            background: var(--card-sub);
-            border-color: var(--border-color);
+            background: var(--glass-sub);
+            border-color: var(--glass-border);
             color: var(--text-sub);
         }
 
         .chart-box {
-            background: var(--card-sub);
-            border: 1px solid var(--border-color);
-            border-radius: 18px;
-            padding: 14px;
+            background: var(--glass-sub);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 15px;
+            box-shadow: var(--glass-shadow), var(--glass-specular);
         }
         .chart-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-        .chart-title { font-size: 12px; color: var(--text-sub); }
-        .period-switch { display: flex; gap: 6px; }
+        .chart-title { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+        .period-switch {
+            display: flex;
+            gap: 4px;
+            padding: 3px;
+            border-radius: 999px;
+            background: var(--glass-input);
+            border: 1px solid var(--glass-border);
+        }
         .period-btn {
             padding: 4px 10px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            background: var(--card-bg);
+            border-radius: 999px;
+            border: none;
+            background: transparent;
             color: var(--text-sub);
             font-size: 11px;
             font-weight: 700;
             cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
         .period-btn.active {
             background: var(--teal-soft);
-            border-color: var(--teal-primary);
             color: var(--teal-primary);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+        .chart-canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: 155px;
         }
         .chart-box canvas {
             width: 100% !important;
-            height: 150px !important;
+            height: 100% !important;
+            display: block;
         }
     </style>
 </head>
 <body>
 
+<div class="xmas-snow-layer" aria-hidden="true">
+    <span class="xmas-flake" style="top: 10%; left: 12%; font-size: 16px; animation-delay: 0s;">❄</span>
+    <span class="xmas-flake" style="top: 24%; right: 10%; font-size: 19px; animation-delay: -1.6s;">❅</span>
+    <span class="xmas-flake" style="top: 58%; left: 8%; font-size: 14px; animation-delay: -2.8s;">✦</span>
+    <span class="xmas-flake" style="bottom: 14%; right: 12%; font-size: 17px; animation-delay: -3.9s;">❄</span>
+</div>
+
 <div class="login-overlay {% if logged_in %}hidden{% endif %}" id="login-overlay">
     <form class="login-card" onsubmit="handleLogin(event)">
-        <h2>FreshHome</h2>
+        <h2>🎄 FreshHome</h2>
         <input type="text" id="login-username" placeholder="Tài khoản (user)" required>
         <input type="password" id="login-password" placeholder="Mật khẩu (1234)" required>
         <div class="login-error" id="login-error"></div>
@@ -327,28 +645,31 @@
     </form>
 </div>
 
-<div class="app-container" id="app-container">
+<div class="app-container" id="app-container" data-device-id="{{ device_id }}">
     <div class="top-nav">
-        <a class="back-link" href="/" title="Tất cả máy lọc" aria-label="Tất cả máy lọc"><</a>
+        <a class="back-link" href="/" title="Tất cả máy lọc" aria-label="Quay lại danh sách thiết bị">←</a>
+        <span class="xmas-banner-pill">🎄 Noel an lành</span>
         <div class="nav-right">
             <button type="button" class="theme-mini-btn" id="btn-toggle-theme" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối">🌙</button>
-            <button type="button" class="logout-btn" onclick="handleLogout()">Đăng xuất</button>
+            <span class="status-badge" id="last-updated">--:--:--</span>
         </div>
     </div>
 
     <div class="header">
         <div>
-            <h1 id="dev-name">Đang tải...</h1>
+            <div class="title-row">
+                <span>🎄</span>
+                <h1 id="dev-name">Đang tải...</h1>
+            </div>
             <p id="dev-room">{{ device_id }}</p>
         </div>
-        <span class="status-badge" id="last-updated">--:--:--</span>
     </div>
 
     <div class="aqi-ring-wrapper">
         <div class="aqi-halo" id="aqi-halo"></div>
         <div class="aqi-ring" id="aqi-ring"></div>
         <div class="aqi-center">
-            <div class="aqi-label">PM 2.5</div>
+            <div class="aqi-label">❄ PM 2.5</div>
             <div class="aqi-value" id="pm25-val">--</div>
             <div class="aqi-unit">µg/m³</div>
             <div class="aqi-status" id="aqi-status">Đang cập nhật</div>
@@ -370,9 +691,31 @@
         </div>
     </div>
 
+    <!-- Tuổi thọ lõi lọc kiểu Xiaomi -->
+    <div class="filter-box" id="filter-box">
+        <div class="filter-top">
+            <div class="filter-title-wrap">
+                <div class="filter-title">🌀 Tuổi thọ lõi lọc</div>
+                <div class="filter-sub" id="filter-meta-sub">Định mức 4.320h • Đếm ngược thông minh</div>
+            </div>
+            <div class="filter-pct-badge" id="filter-pct-badge">100%</div>
+        </div>
+        <div class="filter-progress-track">
+            <div class="filter-progress-fill" id="filter-progress-fill"></div>
+        </div>
+        <div class="filter-footer">
+            <div class="filter-countdown-text" id="filter-countdown-text">
+                Còn khoảng <strong id="filter-days-left">180</strong> ngày (<span id="filter-hours-left">4320</span>h)
+            </div>
+            <button type="button" class="btn-reset-filter" id="btn-reset-filter" onclick="resetFilterLife()">
+                ↻ Reset lõi lọc
+            </button>
+        </div>
+    </div>
+
     <div class="fan-box">
         <div class="fan-header">
-            <span>Công suất quạt</span>
+            <span>❄ Công suất quạt</span>
             <strong id="fan-val">0%</strong>
         </div>
         <input type="range" id="fan-slider" min="0" max="100" value="0"
@@ -388,10 +731,6 @@
             <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17.93V18h-2v1.93A8 8 0 0 1 4.07 13H6v-2H4.07A8 8 0 0 1 11 4.07V6h2V4.07A8 8 0 0 1 19.93 11H18v2h1.93A8 8 0 0 1 13 19.93z"/></svg>
             <span>Tự động</span>
         </button>
-        <button class="ctrl-btn" id="btn-sleep" onclick="setMode('sleep')">
-            <svg viewBox="0 0 24 24"><path d="M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.72 0 6.97-2.03 8.69-5.05-4.79.8-9.28-2.88-9.28-7.77 0-2.82 1.5-5.29 3.74-6.64-.26-.25-.53-.45-.81-.52z"/></svg>
-            <span>Ban đêm</span>
-        </button>
         <button class="ctrl-btn" id="btn-turbo" onclick="setMode('turbo')">
             <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
             <span>Tăng cường</span>
@@ -406,12 +745,14 @@
                 <button type="button" class="period-btn" id="btn-period-daily" onclick="setHistoryPeriod('daily')">Theo ngày</button>
             </div>
         </div>
-        <canvas id="pmChart" height="150"></canvas>
+        <div class="chart-canvas-wrap">
+            <canvas id="pmChart"></canvas>
+        </div>
     </div>
 </div>
 
 <script>
-    const DEVICE_ID = {{ device_id | tojson }};
+    const DEVICE_ID = document.getElementById('app-container')?.dataset.deviceId || "";
     const ALERT_THRESHOLDS = {
         pm25_moderate: 35,
         pm25_danger: 75,
@@ -424,9 +765,134 @@
     };
     const THEME_STORAGE_KEY = 'freshhome_theme';
 
+    // Tuổi thọ lõi lọc chuẩn Xiaomi: 4,320 giờ hiệu dụng (~6 tháng / 180 ngày chạy liên tục)
+    const FILTER_MAX_HOURS = 4320;
+    const FILTER_STORAGE_KEY = `freshhome_filter_${DEVICE_ID}`;
+
     let currentState = { power: true, mode: 'auto', fan_speed: 45 };
     let isDraggingSlider = false;
     let historyPeriod = 'hourly';
+    let historyReqSeq = 0;
+    let isFetchingHistory = false;
+    let lastFilterTickMs = Date.now();
+
+    function loadFilterState() {
+        try {
+            const raw = localStorage.getItem(FILTER_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (typeof parsed.usedHours === 'number' && !Number.isNaN(parsed.usedHours)) {
+                    return {
+                        usedHours: Math.max(0, Math.min(FILTER_MAX_HOURS, parsed.usedHours)),
+                        resetAt: parsed.resetAt || null
+                    };
+                }
+            }
+        } catch (err) {
+            console.error(err);
+        }
+        return { usedHours: 0, resetAt: null };
+    }
+
+    let filterState = loadFilterState();
+
+    function saveFilterState() {
+        try {
+            localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(filterState));
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function updateXiaomiFilterCountdown(sensorData) {
+        const now = Date.now();
+        const elapsedHoursReal = Math.max(0, (now - lastFilterTickMs) / 3600000);
+        lastFilterTickMs = now;
+
+        const pm25 = Math.max(0, Number(sensorData?.pm25 ?? 0));
+        const fanSpeed = Math.max(0, Math.min(100, Number(currentState.fan_speed ?? 0)));
+        const mode = currentState.mode || 'auto';
+        const prevUsed = filterState.usedHours;
+
+        if (typeof sensorData?.filter_life_pct === 'number' && !Number.isNaN(sensorData.filter_life_pct)) {
+            const clampedPct = Math.max(0, Math.min(100, sensorData.filter_life_pct));
+            filterState.usedHours = FILTER_MAX_HOURS * (1 - clampedPct / 100);
+        } else if (currentState.power && elapsedHoursReal > 0) {
+            const fanFactor = 0.35 + (fanSpeed / 100) * 1.15;
+            const pollutionFactor = 1 + Math.max(0, pm25 - 15) / 80;
+            const modeFactor = mode === 'turbo' ? 1.15 : 1.0;
+
+            const effectiveUsedHours = elapsedHoursReal * fanFactor * pollutionFactor * modeFactor;
+            filterState.usedHours = Math.min(FILTER_MAX_HOURS, filterState.usedHours + effectiveUsedHours);
+        }
+
+        if (Math.abs(filterState.usedHours - prevUsed) >= 0.01) {
+            saveFilterState();
+        }
+        renderFilterUI(pm25, fanSpeed);
+    }
+
+    function renderFilterUI(pm25 = 0, fanSpeed = 0) {
+        const remainingHours = Math.max(0, FILTER_MAX_HOURS - filterState.usedHours);
+        const pctRemaining = Math.max(0, Math.min(100, (remainingHours / FILTER_MAX_HOURS) * 100));
+        const pctDisplay = pctRemaining >= 10 ? Math.round(pctRemaining) : Number(pctRemaining.toFixed(1));
+
+        const fanFactor = 0.35 + (fanSpeed / 100) * 1.15;
+        const pollutionFactor = 1 + Math.max(0, pm25 - 15) / 80;
+        const burnRatePerHour = currentState.power ? (fanFactor * pollutionFactor) : 1.0;
+        const estimatedDaysLeft = Math.max(0, Math.ceil((remainingHours / Math.max(0.25, burnRatePerHour)) / 24));
+
+        const badgeEl = document.getElementById('filter-pct-badge');
+        const fillEl = document.getElementById('filter-progress-fill');
+        const daysEl = document.getElementById('filter-days-left');
+        const hoursEl = document.getElementById('filter-hours-left');
+        const subEl = document.getElementById('filter-meta-sub');
+
+        badgeEl.innerText = `${pctDisplay}%`;
+        fillEl.style.width = `${pctRemaining}%`;
+        daysEl.innerText = estimatedDaysLeft;
+        hoursEl.innerText = Math.round(remainingHours);
+
+        badgeEl.classList.remove('moderate', 'low');
+        fillEl.classList.remove('moderate', 'low');
+        if (pctRemaining <= 15) {
+            badgeEl.classList.add('low');
+            fillEl.classList.add('low');
+        } else if (pctRemaining <= 40) {
+            badgeEl.classList.add('moderate');
+            fillEl.classList.add('moderate');
+        }
+
+        if (filterState.resetAt) {
+            subEl.innerText = `Đã dùng ${Math.round(filterState.usedHours)}h/${FILTER_MAX_HOURS}h • Reset: ${filterState.resetAt}`;
+        } else {
+            subEl.innerText = `Đã dùng ${Math.round(filterState.usedHours)}h/${FILTER_MAX_HOURS}h`;
+        }
+    }
+
+    async function resetFilterLife() {
+        const ok = confirm('Xác nhận đã thay lõi lọc mới và đặt lại tuổi thọ về 100%?');
+        if (!ok) return;
+
+        const nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+        filterState = {
+            usedHours: 0,
+            resetAt: nowStr
+        };
+        lastFilterTickMs = Date.now();
+        saveFilterState();
+        renderFilterUI(Number(document.getElementById('pm25-val')?.innerText) || 0, currentState.fan_speed);
+
+        try {
+            await fetch('/api/control', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ device_id: DEVICE_ID, filter_reset: true, filter_life_pct: 100 })
+            });
+        } catch (err) {
+            console.error(err);
+        }
+    }
 
     const ctx = document.getElementById('pmChart').getContext('2d');
     const pmChart = new Chart(ctx, {
@@ -437,30 +903,42 @@
                 label: 'PM2.5',
                 data: [],
                 borderColor: '#00B894',
-                backgroundColor: 'rgba(0, 184, 148, 0.14)',
-                borderWidth: 2,
-                tension: 0.35,
+                backgroundColor: 'rgba(0, 184, 148, 0.18)',
+                borderWidth: 2.5,
+                tension: 0.4,
                 fill: true,
-                pointRadius: 2.5
+                pointRadius: 3,
+                pointHoverRadius: 5
             }]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 180 },
             plugins: { legend: { display: false } },
             scales: {
-                x: { ticks: { color: '#6B7280', maxTicksLimit: 6 }, grid: { display: false } },
-                y: { ticks: { color: '#6B7280' }, grid: { color: 'rgba(148, 163, 184, 0.14)' }, beginAtZero: true }
+                x: {
+                    ticks: { color: '#475569', maxTicksLimit: 6, autoSkip: true },
+                    grid: { display: false }
+                },
+                y: {
+                    ticks: { color: '#475569' },
+                    grid: { color: 'rgba(148, 163, 184, 0.16)' },
+                    beginAtZero: true,
+                    suggestedMax: 50
+                }
             }
         }
     });
 
     function syncChartTheme(theme) {
-        const tickColor = theme === 'dark' ? '#A3A3A3' : '#6B7280';
+        if (typeof pmChart === 'undefined' || !pmChart) return;
+        const tickColor = theme === 'dark' ? '#94A3B8' : '#475569';
         const gridColor = theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
         pmChart.options.scales.x.ticks.color = tickColor;
         pmChart.options.scales.y.ticks.color = tickColor;
         pmChart.options.scales.y.grid.color = gridColor;
-        pmChart.update();
+        pmChart.update('none');
     }
 
     function applyTheme(theme) {
@@ -481,6 +959,7 @@
     }
 
     applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
+    renderFilterUI(0, currentState.fan_speed);
 
     function showLoginModal(msg = "") {
         document.getElementById('login-error').innerText = msg;
@@ -506,7 +985,7 @@
             document.getElementById('login-password').value = "";
             hideLoginModal();
             fetchStatus();
-            fetchHistory();
+            fetchHistory(true);
         } else {
             document.getElementById('login-error').innerText = data.message || "Sai thông tin";
         }
@@ -518,9 +997,9 @@
     }
 
     function getAqiInfo(pm25) {
-        if (pm25 <= ALERT_THRESHOLDS.pm25_moderate) return { text: 'Không khí Tốt', color: '#00D2A0', pct: Math.min(100, (pm25 / 150) * 100) };
-        if (pm25 <= ALERT_THRESHOLDS.pm25_danger) return { text: 'Ô nhiễm Trung bình', color: '#FAAD14', pct: Math.min(100, (pm25 / 150) * 100) };
-        return { text: 'Ô nhiễm Cao', color: '#F5222D', pct: 100 };
+        if (pm25 <= ALERT_THRESHOLDS.pm25_moderate) return { text: 'Không khí Tốt', color: '#00C49A', pct: Math.min(100, (pm25 / 150) * 100) };
+        if (pm25 <= ALERT_THRESHOLDS.pm25_danger) return { text: 'Ô nhiễm Trung bình', color: '#F59E0B', pct: Math.min(100, (pm25 / 150) * 100) };
+        return { text: 'Ô nhiễm Cao', color: '#EF4444', pct: 100 };
     }
 
     function applyAlertStyles(data) {
@@ -594,26 +1073,28 @@
         const halo = document.getElementById('aqi-halo');
         const ringColor = currentState.power ? aqi.color : '#9CA3AF';
         const pct = currentState.power ? aqi.pct : 0;
-        ring.style.background = `conic-gradient(${ringColor} 0% ${pct}%, rgba(148, 163, 184, 0.16) ${pct}% 100%)`;
+        ring.style.background = `conic-gradient(${ringColor} 0% ${pct}%, rgba(148, 163, 184, 0.18) ${pct}% 100%)`;
         halo.style.background = currentState.power
-            ? `radial-gradient(circle, ${aqi.color}47 36%, ${aqi.color}14 62%, transparent 76%)`
-            : 'radial-gradient(circle, rgba(156, 163, 175, 0.12) 40%, transparent 75%)';
+            ? `radial-gradient(circle, ${aqi.color}55 36%, ${aqi.color}18 62%, transparent 76%)`
+            : 'radial-gradient(circle, rgba(156, 163, 175, 0.14) 40%, transparent 75%)';
 
         applyAlertStyles(data);
+        updateXiaomiFilterCountdown(data);
 
         const btnPower = document.getElementById('btn-power');
         btnPower.classList.toggle('power-on', currentState.power);
         btnPower.classList.toggle('power-off', !currentState.power);
         document.getElementById('power-label').innerText = currentState.power ? 'Bật' : 'Tắt';
 
-        ['auto', 'sleep', 'turbo'].forEach(m => {
-            document.getElementById(`btn-${m}`).classList.toggle('active', currentState.power && currentState.mode === m);
+        ['auto', 'turbo'].forEach(m => {
+            const el = document.getElementById(`btn-${m}`);
+            if (el) el.classList.toggle('active', currentState.power && currentState.mode === m);
         });
     }
 
     async function fetchStatus() {
         try {
-            const res = await fetch(`/api/status?device_id=${encodeURIComponent(DEVICE_ID)}`);
+            const res = await fetch(`/api/status?device_id=${encodeURIComponent(DEVICE_ID)}`, { cache: 'no-store' });
             if (res.status === 401) return showLoginModal();
             if (res.status === 404) {
                 window.location.href = '/';
@@ -629,25 +1110,69 @@
     }
 
     function setHistoryPeriod(period) {
-        historyPeriod = period;
-        document.getElementById('btn-period-hourly').classList.toggle('active', period === 'hourly');
-        document.getElementById('btn-period-daily').classList.toggle('active', period === 'daily');
+        const nextPeriod = period === 'daily' ? 'daily' : 'hourly';
+        historyPeriod = nextPeriod;
+        historyReqSeq += 1;
+
+        document.getElementById('btn-period-hourly').classList.toggle('active', historyPeriod === 'hourly');
+        document.getElementById('btn-period-daily').classList.toggle('active', historyPeriod === 'daily');
         document.getElementById('chart-title').innerText =
-            period === 'daily' ? 'Lịch sử PM2.5 trung bình theo ngày (µg/m³)' : 'Lịch sử PM2.5 theo giờ (µg/m³)';
-        fetchHistory();
+            historyPeriod === 'daily'
+                ? 'Lịch sử PM2.5 trung bình theo ngày (µg/m³)'
+                : 'Lịch sử PM2.5 theo giờ (µg/m³)';
+
+        fetchHistory(true);
     }
 
-    async function fetchHistory() {
+    async function fetchHistory(force = false) {
+        if (isFetchingHistory && !force) return;
+        const reqPeriod = historyPeriod;
+        const reqSeq = ++historyReqSeq;
+        isFetchingHistory = true;
+
         try {
-            const res = await fetch(`/api/history/${encodeURIComponent(DEVICE_ID)}?period=${historyPeriod}`);
+            const res = await fetch(
+                `/api/history/${encodeURIComponent(DEVICE_ID)}?period=${encodeURIComponent(reqPeriod)}&t=${Date.now()}`,
+                { cache: 'no-store' }
+            );
             if (!res.ok) return;
             const data = await res.json();
-            const rows = data.rows || [];
-            pmChart.data.labels = rows.map(r => historyPeriod === 'daily' ? r.date.slice(5) : (r.label || r.time));
-            pmChart.data.datasets[0].data = rows.map(r => Number(r.pm25) || 0);
-            pmChart.update();
+
+            if (reqSeq !== historyReqSeq || reqPeriod !== historyPeriod) return;
+
+            let rows = Array.isArray(data.rows) ? data.rows : [];
+            if (!rows.length) {
+                const livePm25 = Number(document.getElementById('pm25-val')?.innerText);
+                const fallbackVal = Number.isFinite(livePm25) ? livePm25 : 0;
+                const now = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                const fallbackLabel = reqPeriod === 'daily'
+                    ? `${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+                    : `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+                rows = [{ label: fallbackLabel, pm25: fallbackVal }];
+            }
+
+            const labels = rows.map((r, idx) => {
+                if (reqPeriod === 'daily') {
+                    if (typeof r.date === 'string' && r.date.length >= 10) return r.date.slice(5);
+                    return r.label || `Ngày ${idx + 1}`;
+                }
+                return r.label || r.time || `#${idx + 1}`;
+            });
+
+            const values = rows.map(r => {
+                const num = Number(r.pm25);
+                return Number.isFinite(num) ? num : 0;
+            });
+
+            pmChart.data.labels = labels;
+            pmChart.data.datasets[0].data = values;
+            pmChart.resize();
+            pmChart.update('none');
         } catch (err) {
             console.error(err);
+        } finally {
+            isFetchingHistory = false;
         }
     }
 
@@ -674,9 +1199,9 @@
     }
 
     setInterval(fetchStatus, 500);
-    setInterval(fetchHistory, 500);
+    setInterval(() => fetchHistory(false), 1000);
     fetchStatus();
-    fetchHistory();
+    fetchHistory(true);
 </script>
 </body>
 </html>
